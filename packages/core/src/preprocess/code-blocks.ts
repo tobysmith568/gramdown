@@ -44,10 +44,14 @@ export const codeBlockMembership = (kinds: Kind[]): boolean[] =>
     }
 
     let before = index - 1;
-    while (before >= 0 && kinds[before] === "empty") before--;
+    while (before >= 0 && kinds[before] === "empty") {
+      before--;
+    }
 
     let after = index + 1;
-    while (after < kinds.length && kinds[after] === "empty") after++;
+    while (after < kinds.length && kinds[after] === "empty") {
+      after++;
+    }
 
     return kinds[before] === "code" && kinds[after] === "code";
   });

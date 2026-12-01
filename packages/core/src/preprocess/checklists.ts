@@ -60,7 +60,8 @@ export const isChecked = (paragraph: string): boolean => {
 /** How deeply a checklist item is nested, clamped to what we declare styles for. */
 export const checklistLevel = (paragraph: string): number => {
   const level = Math.round(indentTwip(paragraph, "left") / checklistIndentStep) - 1;
-  return Math.min(Math.max(level, 0), maxChecklistLevel - 1);
+  const nonNegativeLevel = Math.max(level, 0);
+  return Math.min(nonNegativeLevel, maxChecklistLevel - 1);
 };
 
 /** Restyle Grammarly's checklist items as GFM task-list items, at their nesting depth. */

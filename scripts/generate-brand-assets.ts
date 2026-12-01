@@ -98,7 +98,9 @@ const publicDir = join(repoRoot, "packages", "website", "public");
 const assetsDir = join(repoRoot, "packages", "website", "src", "assets");
 const fontsDir = join(repoRoot, "packages", "website", "node_modules", "@fontsource");
 
-const workDir = await mkdtemp(join(tmpdir(), "gramdown-brand-"));
+const tempRoot = tmpdir();
+const workDirPrefix = join(tempRoot, "gramdown-brand-");
+const workDir = await mkdtemp(workDirPrefix);
 
 // Self-hosted @font-face rules with the woff2 inlined as data URIs. A `file://` page cannot
 // fetch a sibling font in Chrome, so the bytes have to travel in the stylesheet.
@@ -106,7 +108,8 @@ const buildFontCss = async (): Promise<string> => {
   const rules: string[] = [];
 
   for (const { family, weight, file } of faces) {
-    const bytes = await Bun.file(join(fontsDir, file)).bytes();
+    const fontPath = join(fontsDir, file);
+    const bytes = await Bun.file(fontPath).bytes();
     const base64 = Buffer.from(bytes).toString("base64");
     const src = `url(data:font/woff2;base64,${base64}) format("woff2")`;
 
@@ -215,7 +218,8 @@ const buildIco = (frames: IcoFrame[]): Buffer => {
 // (a blank favicon, with nothing said about why). A double hyphen inside a comment is the
 // easy way to trip that, because the site's token names all start with one.
 const readMaster = async (name: string): Promise<string> => {
-  const source = await Bun.file(join(brandDir, name)).text();
+  const sourcePath = join(brandDir, name);
+  const source = await Bun.file(sourcePath).text();
   const comments = source.matchAll(/<!--(.*?)-->/gs);
 
   for (const match of comments) {
@@ -255,14 +259,16 @@ try {
   // The SVG favicon ships as-is: it is the master, and the browsers that honour its
   // `prefers-color-scheme` block read it straight.
   const faviconSvg = await readMaster("favicon.svg");
-  await writeFile(join(publicDir, "favicon.svg"), faviconSvg);
+  const faviconSvgPath = join(publicDir, "favicon.svg");
+  await writeFile(faviconSvgPath, faviconSvg);
 
   // The one output that gets a ground put back under it, plus the clear space iOS wants.
   const appleTouchIcon = await render(faviconSvg, touchIconSize, touchIconSize, {
     background: paper,
     inset: touchIconInset
   });
-  await writeFile(join(publicDir, "apple-touch-icon.png"), appleTouchIcon);
+  const appleTouchIconPath = join(publicDir, "apple-touch-icon.png");
+  await writeFile(appleTouchIconPath, appleTouchIcon);
 
   const icoFrames: IcoFrame[] = [];
 
@@ -272,30 +278,35 @@ try {
   }
 
   const ico = buildIco(icoFrames);
-  await writeFile(join(publicDir, "favicon.ico"), ico);
+  const faviconIcoPath = join(publicDir, "favicon.ico");
+  await writeFile(faviconIcoPath, ico);
 
   const markSvg = await readMaster("mark.svg");
   const inlineMark = toInlineMark(markSvg);
-  await writeFile(join(assetsDir, "mark.svg"), inlineMark);
+  const markPath = join(assetsDir, "mark.svg");
+  await writeFile(markPath, inlineMark);
 
   // The lockup paints its own full-bleed ground, so the page behind it only shows if it
   // ever stops doing that; paper keeps that failure quiet.
   const lockupSvg = await readMaster("og-lockup.svg");
   const og = await render(lockupSvg, 1200, 630, { background: paper });
-  await writeFile(join(publicDir, "og.png"), og);
+  const ogPath = join(publicDir, "og.png");
+  await writeFile(ogPath, og);
 
   // The one master rendered twice. GitHub picks between the pair with a <picture>; npm gets
   // the light one on its own, since its Markdown renderer is not to be trusted with <source>.
   const bannerSvg = await readMaster("banner.svg");
 
   const banner = await render(bannerSvg, 1200, 440, { background: paper });
-  await writeFile(join(publicDir, "banner.png"), banner);
+  const bannerPath = join(publicDir, "banner.png");
+  await writeFile(bannerPath, banner);
 
   const bannerDark = await render(bannerSvg, 1200, 440, {
     background: darkPalette["--paper"],
     variables: darkPalette
   });
-  await writeFile(join(publicDir, "banner-dark.png"), bannerDark);
+  const bannerDarkPath = join(publicDir, "banner-dark.png");
+  await writeFile(bannerDarkPath, bannerDark);
 
   console.log(
     `Wrote favicon.svg, favicon.ico, apple-touch-icon.png, og.png, banner.png and ` +
