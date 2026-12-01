@@ -31,7 +31,7 @@ export class InvalidDocxError extends Error {
  * Pure and I/O-free: no `fs`, no paths, no `process`. Every distribution target
  * (CLI, library, browser) is a thin wrapper around this function.
  */
-export async function convert(bytes: Uint8Array, options: ConvertOptions = {}): Promise<string> {
+export const convert = async (bytes: Uint8Array, options: ConvertOptions = {}): Promise<string> => {
   if (bytes.byteLength === 0) {
     throw new InvalidDocxError("the file is empty");
   }
@@ -54,4 +54,4 @@ export async function convert(bytes: Uint8Array, options: ConvertOptions = {}): 
 
   const markdown = htmlToMarkdown(html, { guessLanguage: options.guessLanguage });
   return postprocess(markdown);
-}
+};

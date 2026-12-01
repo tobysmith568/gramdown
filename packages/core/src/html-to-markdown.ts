@@ -112,6 +112,8 @@ const unpadded = (code: string): string => code.replace(nbspRe, " ").replace(/\n
 
 /** A backtick fence long enough not to collide with backticks in the content. */
 const fenceFor = (code: string, minimum: number): string => {
-  const longest = (code.match(/`+/g) ?? []).reduce((max, run) => Math.max(max, run.length), 0);
-  return "`".repeat(Math.max(minimum, longest + 1));
+  const backtickRuns = code.match(/`+/g) ?? [];
+  const longest = backtickRuns.reduce((max, run) => Math.max(max, run.length), 0);
+  const fenceLength = Math.max(minimum, longest + 1);
+  return "`".repeat(fenceLength);
 };
